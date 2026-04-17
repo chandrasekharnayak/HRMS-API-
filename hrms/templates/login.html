@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card card-soft">
+      <div class="card-body p-4">
+        <h2 class="mb-1">Login</h2>
+        <p class="muted">Use your email + password to access your role dashboard.</p>
+
+        <form method="post" action="{{ url_for('web.login_post') }}" id="form-login" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="login-email">Email</label>
+            <input class="form-control" type="email" name="email" id="login-email" placeholder="admin@hrms.local" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-control" type="password" name="password" id="login-password" placeholder="Admin@123" required>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('web.signup') }}" class="btn btn-outline-secondary" id="link-to-signup">Create account</a>
+            <button class="btn btn-primary" type="submit" id="btn-submit-login">Login</button>
+          </div>
+        </form>
+
+        <hr class="my-4">
+        <div class="muted small">
+          For API login, use <span class="mono">POST /api/auth/login</span> and pass <span class="mono">Authorization: Bearer &lt;token&gt;</span>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

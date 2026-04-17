@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Doctor Dashboard</h2>
+
+<div class="card card-soft">
+  <div class="card-body">
+    <h5 class="card-title">My Appointments</h5>
+    <p class="muted">Update status and notes to simulate real doctor workflow.</p>
+
+    {% if appts %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle" id="table-doctor-appts">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Patient</th>
+              <th>When</th>
+              <th>Status</th>
+              <th style="width: 38%">Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in appts %}
+              <tr>
+                <td class="mono">{{ a.id }}</td>
+                <td>{{ a.patient.full_name }}</td>
+                <td class="mono">{{ a.scheduled_for.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td><span class="badge text-bg-secondary">{{ a.status }}</span></td>
+                <td>
+                  <form method="post" action="{{ url_for('web.doctor_update_appointment') }}" class="row g-2" data-testid="form-update-appt">
+                    <input type="hidden" name="appt_id" value="{{ a.id }}">
+                    <div class="col-4">
+                      <select class="form-select form-select-sm" name="status" data-testid="select-status">
+                        {% for s in ["scheduled","completed","cancelled","no_show"] %}
+                          <option value="{{ s }}" {% if a.status==s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-5">
+                      <input class="form-control form-control-sm" name="notes" value="{{ a.notes or '' }}" placeholder="Notes" data-testid="input-notes">
+                    </div>
+                    <div class="col-3">
+                      <button class="btn btn-primary btn-sm w-100" type="submit" data-testid="btn-save">Save</button>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% set message = "No appointments yet." %}
+      {% include "partials/_table_empty.html" with context %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Admin Dashboard</h2>
+
+<div class="row g-3">
+  <div class="col-md-2">
+    <div class="card card-soft"><div class="card-body text-center">
+      <div class="muted">Users</div><div class="fs-4 fw-bold" id="stat-users">{{ stats.users }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-2">
+    <div class="card card-soft"><div class="card-body text-center">
+      <div class="muted">Beds</div><div class="fs-4 fw-bold" id="stat-beds">{{ stats.beds }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-2">
+    <div class="card card-soft"><div class="card-body text-center">
+      <div class="muted">Appts</div><div class="fs-4 fw-bold" id="stat-appts">{{ stats.appointments }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-soft"><div class="card-body text-center">
+      <div class="muted">Departments</div><div class="fs-4 fw-bold" id="stat-depts">{{ stats.departments }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-soft"><div class="card-body text-center">
+      <div class="muted">Tasks</div><div class="fs-4 fw-bold" id="stat-tasks">{{ stats.tasks }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-6">
+    <div class="card card-soft">
+      <div class="card-body">
+        <h5 class="card-title">Create Bed</h5>
+        <form method="post" action="{{ url_for('web.admin_create_bed') }}" id="form-create-bed" class="row g-2">
+          <div class="col-5">
+            <input class="form-control" name="ward" id="bed-ward" placeholder="Ward (General/ICU)" value="General">
+          </div>
+          <div class="col-4">
+            <input class="form-control" name="bed_number" id="bed-number" placeholder="Bed number (01)" required>
+          </div>
+          <div class="col-3">
+            <button class="btn btn-primary w-100" type="submit" id="btn-create-bed">Add</button>
+          </div>
+        </form>
+        <div class="mt-3 small muted">API: <span class="mono">POST /api/beds</span></div>
+      </div>
+    </div>
+
+    <div class="card card-soft mt-4">
+      <div class="card-body">
+        <h5 class="card-title">Create Department</h5>
+        <form method="post" action="{{ url_for('web.admin_create_department') }}" id="form-create-dept">
+          <div class="mb-2">
+            <input class="form-control" name="name" id="dept-name" placeholder="Medicine / Sanitation / Orthopedics" required>
+          </div>
+          <div class="mb-2">
+            <textarea class="form-control" name="description" id="dept-desc" rows="2" placeholder="Description"></textarea>
+          </div>
+          <button class="btn btn-success" type="submit" id="btn-create-dept">Create</button>
+        </form>
+        <div class="mt-3 small muted">API: <span class="mono">POST /api/departments</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-soft">
+      <div class="card-body">
+        <h5 class="card-title">Recent Users</h5>
+        {% if users %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle" id="table-users">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Active</th>
+                  <th>Toggle</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in users %}
+                  <tr>
+                    <td class="mono">{{ u.id }}</td>
+                    <td>{{ u.full_name }}</td>
+                    <td class="mono">{{ u.email }}</td>
+                    <td><span class="badge text-bg-info text-dark">{{ u.role }}</span></td>
+                    <td>
+                      {% if u.is_active %}
+                        <span class="badge text-bg-success">yes</span>
+                      {% else %}
+                        <span class="badge text-bg-danger">no</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <form method="post" action="{{ url_for('web.admin_toggle_user') }}">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <button class="btn btn-outline-primary btn-sm" type="submit" data-testid="btn-toggle-user">Toggle</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% set message = "No users found." %}
+          {% include "partials/_table_empty.html" with context %}
+        {% endif %}
+        <div class="mt-3 small muted">API: <span class="mono">GET/POST/PUT/DELETE /api/users</span></div>
+      </div>
+    </div>
+
+    <div class="card card-soft mt-4">
+      <div class="card-body">
+        <h5 class="card-title">Recent Beds & Departments</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="fw-semibold mb-2">Beds</div>
+            <ul class="list-group" id="list-beds">
+              {% for b in beds %}
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Ward {{ b.ward }} • Bed {{ b.bed_number }}</span>
+                  <span class="badge bg-secondary">{{ b.status }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <div class="fw-semibold mb-2">Departments</div>
+            <ul class="list-group" id="list-admin-depts">
+              {% for d in depts %}
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>{{ d.name }}</span>
+                  <span class="badge bg-dark mono">id={{ d.id }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="mt-3 small muted">Tip: check audit logs at <span class="mono">GET /api/audit-logs</span> (admin)</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="p-4 bg-light border rounded-4">
+      <h1 class="mb-2">Hospital Resource Management System (Dummy)</h1>
+      <p class="muted mb-3">
+        This app is intentionally built for <strong>API testing</strong>, <strong>UI testing</strong>, and <strong>DB testing</strong>.
+        Use the UI to create users & perform workflows, and use <span class="mono">/api</span> for full CRUD.
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="{{ url_for('web.signup') }}" id="home-cta-signup">Create account</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('web.login') }}" id="home-cta-login">Login</a>
+        <a class="btn btn-outline-dark" href="/api" id="home-cta-api">Explore API</a>
+      </div>
+    </div>
+
+    <div class="mt-4 card card-soft">
+      <div class="card-body">
+        <h5 class="card-title">What you can teach with this app</h5>
+        <ul class="mb-0">
+          <li>Signup/Login validation (positive + negative cases)</li>
+          <li>Role-based authorization (patient/doctor/staff/admin)</li>
+          <li>CRUD APIs (beds, appointments, departments, tasks, users)</li>
+          <li>DB verification (rows inserted/updated, constraints, ownership)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-soft">
+      <div class="card-body">
+        <h5 class="card-title">Quick Steps</h5>
+        <ol class="mb-0">
+          <li>Run migrations</li>
+          <li>Run <span class="mono">flask seed</span></li>
+          <li>Login as admin / patient / doctor</li>
+          <li>Test workflows + APIs</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card card-soft mt-3">
+      <div class="card-body">
+        <h6 class="card-title">Tip for UI automation</h6>
+        <p class="muted mb-0">Most inputs/buttons have stable <span class="mono">id</span> attributes for Selenium/Playwright.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

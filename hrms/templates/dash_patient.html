@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Patient Dashboard</h2>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card card-soft">
+      <div class="card-body">
+        <h5 class="card-title">Book a Bed</h5>
+        <p class="muted mb-3">Select an available bed to book.</p>
+
+        <form method="post" action="{{ url_for('web.patient_book_bed') }}" class="row g-2" id="form-book-bed">
+          <div class="col-8">
+            <select class="form-select" name="bed_id" id="select-bed">
+              {% for b in beds %}
+                <option value="{{ b.id }}" {% if b.status != "available" %}disabled{% endif %}>
+                  Ward {{ b.ward }} • Bed {{ b.bed_number }} • {{ b.status }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-4">
+            <button class="btn btn-primary w-100" type="submit" id="btn-book-bed">Book</button>
+          </div>
+        </form>
+
+        <div class="mt-3 small muted">
+          API equivalent: <span class="mono">POST /api/beds/&lt;id&gt;/book</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-soft mt-4">
+      <div class="card-body">
+        <h5 class="card-title">Schedule Appointment</h5>
+        <form method="post" action="{{ url_for('web.patient_schedule_appointment') }}" id="form-schedule-appt">
+          <div class="mb-2">
+            <label class="form-label" for="doctor_id">Doctor</label>
+            <select class="form-select" name="doctor_id" id="doctor_id" required>
+              {% for d in doctors %}
+                <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialty }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="scheduled_for">Date/Time</label>
+            <input class="form-control" type="datetime-local" name="scheduled_for" id="scheduled_for" required>
+          </div>
+          <button class="btn btn-success" type="submit" id="btn-schedule-appt">Schedule</button>
+        </form>
+        <div class="mt-3 small muted">
+          API equivalent: <span class="mono">POST /api/appointments</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-soft">
+      <div class="card-body">
+        <h5 class="card-title">My Appointments</h5>
+        {% if appts %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle" id="table-my-appts">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Doctor</th>
+                  <th>When</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in appts %}
+                  <tr>
+                    <td class="mono">{{ a.id }}</td>
+                    <td>{{ a.doctor.full_name }}</td>
+                    <td class="mono">{{ a.scheduled_for.strftime("%Y-%m-%d %H:%M") }}</td>
+                    <td><span class="badge text-bg-secondary" data-testid="appt-status">{{ a.status }}</span></td>
+                    <td>
+                      {% if a.status != "cancelled" %}
+                      <form method="post" action="{{ url_for('web.patient_cancel_appointment') }}" class="d-inline">
+                        <input type="hidden" name="appt_id" value="{{ a.id }}">
+                        <button class="btn btn-outline-danger btn-sm" type="submit" data-testid="btn-cancel-appt">Cancel</button>
+                      </form>
+                      {% else %}
+                        <span class="muted small">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% include "partials/_table_empty.html" with context %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+services:
+  hrms:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=compose-secret
+      - JWT_SECRET_KEY=compose-jwt-secret
+      - DATABASE_URL=sqlite:///instance/hrms.db
+    volumes:
+      - ./instance:/app/instance

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card card-soft">
+      <div class="card-body p-4">
+        <h2 class="mb-1">Sign up</h2>
+        <p class="muted">Create a user for UI + API testing. Role selection shows extra fields.</p>
+
+        <form method="post" action="{{ url_for('web.signup_post') }}" id="form-signup" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="full_name">Full Name</label>
+              <input class="form-control" name="full_name" id="full_name" placeholder="John Doe" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email</label>
+              <input class="form-control" type="email" name="email" id="email" placeholder="john@example.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="password">Password</label>
+              <input class="form-control" type="password" name="password" id="password" placeholder="Min 6 chars" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="role">Role</label>
+              <select class="form-select" name="role" id="role" required>
+                {% for r in roles %}
+                  <option value="{{ r }}">{{ r }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6 d-none" id="doctor-fields">
+              <label class="form-label" for="specialty">Doctor Specialty</label>
+              <input class="form-control" name="specialty" id="specialty" placeholder="Orthopedics">
+            </div>
+            <div class="col-md-6 d-none" id="staff-fields">
+              <label class="form-label" for="department">Staff Department</label>
+              <input class="form-control" name="department" id="department" placeholder="Sanitation / Medicine / Billing">
+            </div>
+
+            <div class="col-12 d-flex justify-content-between align-items-center">
+              <a href="{{ url_for('web.login') }}" class="btn btn-outline-secondary" id="link-to-login">Already have account?</a>
+              <button class="btn btn-primary" type="submit" id="btn-submit-signup">Create account</button>
+            </div>
+          </div>
+        </form>
+
+        <hr class="my-4">
+        <div class="muted small">
+          For API signup, use <span class="mono">POST /api/auth/register</span>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const role = document.getElementById("role");
+  const docFields = document.getElementById("doctor-fields");
+  const staffFields = document.getElementById("staff-fields");
+
+  function updateFields() {
+    const r = role.value;
+    docFields.classList.toggle("d-none", r !== "doctor");
+    staffFields.classList.toggle("d-none", r !== "staff");
+  }
+  role.addEventListener("change", updateFields);
+  updateFields();
+</script>
+{% endblock %}
